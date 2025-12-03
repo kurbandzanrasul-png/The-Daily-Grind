@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Grind: Кофейня с Настроением</title>
+    <!-- Подключение Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Установка шрифта Inter для современного вида -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* Глобальные CSS переменные (значения по умолчанию для Утра / Умиротворённого) */
+        :root {
+            --bg: #fefce8;          /* Cream (Morning Base) */
+            --text: #44403c;        /* Dark Brown */
+            --card-text: #44403c;   /* Card Text Color (Initial) */
+            --accent: #a8715a;      /* Coffee Bean Brown */
+            --card-bg: #fffbeb;     /* Light Cream Card */
+            --glow-color: rgba(168, 113, 90, 0.4); /* Soft Coffee Glow */
+            --font-family: 'Inter', sans-serif;
+            --duration: 0.5s;       /* Global transition speed */
+        }
+
+        /* Применение переменных и плавные переходы */
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg);
+            color: var(--text); /* Основной текст берет цвет из TIME_THEMES */
+            transition: background-color var(--duration), color var(--duration);
+        }
+
+        /* Общие стили для карточек, кнопок и текста */
+        .dynamic-element {
+            transition: background-color var(--duration), color var(--duration), box-shadow var(--duration), border-color var(--duration);
+        }
+
+        /* Анимация "Дыхание" для Умиротворённого настроения */
+        @keyframes breath {
+            0% { transform: scale(1); box-shadow: 0 0 10px var(--glow-color); }
+            50% { transform: scale(1.005); box-shadow: 0 0 15px var(--glow-color), 0 0 25px rgba(255, 255, 255, 0.1); }
+            100% { transform: scale(1); box-shadow: 0 0 10px var(--glow-color); }
+        }
+
+        /* Анимация "Движение" для Энергичного настроения */
+        @keyframes pulse-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+
+        /* Стили для скролл-анимации (дополнительно) */
+        .fade-in-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Стиль для активных кнопок в меню */
+        .active-mode {
+            background-color: var(--accent) !important;
+            color: white !important;
+            box-shadow: 0 4px 15px var(--glow-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Скрытие полосы прокрутки для чистого вида карусели отзывов */
+        .scrollbar-hide {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;  /* Chrome, Safari, Opera */
+        }
+        
+        /* Стиль для управления содержимым внутри строго квадратной карточки (оставлено, но не используется) */
+        .testimonial-card-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden; 
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Основной контейнер с адаптивными отступами -->
+    <div id="app-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ===== 1. Навигация и Интерактивные Элементы ===== -->
+        <header class="mb-12 sticky top-0 bg-[var(--bg)] z-10 p-4 -mx-4 sm:mx-0 rounded-b-xl dynamic-element shadow-lg">
+            <nav class="flex justify-between items-center">
+                <a href="#" class="text-2xl font-extrabold tracking-tight text-[var(--accent)] dynamic-element hover:opacity-80">
+                    The Daily Grind
+                </a>
+                
+                <!-- Меню настроек (Интерактивный Элемент 1: Настроение) -->
+                <div class="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:space-x-6 items-center">
+                    
+                    <!-- Выбор Настроения (Муд) -->
+                    <div class="flex space-x-2 text-sm dynamic-element p-2 rounded-full border border-[var(--text)]/[0.1]">
+                        <button data-mood="tranquil" class="mood-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Тихий</button>
+                        <button data-mood="energetic" class="mood-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Бодрящий</button>
+                        <button data-mood="mysterious" class="mood-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Уютный</button>
+                    </div>
+
+                    <!-- Переключатель Времени Суток (Интерактивный Элемент 2) -->
+                    <div class="flex space-x-2 text-sm dynamic-element p-2 rounded-full border border-[var(--text)]/[0.1]">
+                        <button data-time="morning" class="time-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Утро</button>
+                        <button data-time="day" class="time-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">День</button>
+                        <button data-time="evening" class="time-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Вечер</button>
+                        <button data-time="night" class="time-btn dynamic-element px-3 py-1 rounded-full text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Ночь</button>
+                    </div>
+                </div>
+
+                <!-- Обновленные Основные ссылки -->
+                <div class="hidden lg:flex space-x-6">
+                    <a href="#menu" class="dynamic-element hover:text-[var(--accent)]">Меню</a>
+                    <a href="#about" class="dynamic-element hover:text-[var(--accent)]">Философия</a>
+                    <a href="#forecast" class="dynamic-element hover:text-[var(--accent)]">Прогноз</a>
+                    <a href="#contact" class="dynamic-element hover:text-[var(--accent)]">Заказ</a>
+                </div>
+            </nav>
+        </header>
+
+        <!-- ===== 2. Секция Героя (Hero Section) ===== -->
+        <section id="hero" class="mb-24 py-16 dynamic-element rounded-3xl shadow-2xl transition-all duration-500 ease-in-out fade-in-scroll">
+            <div class="lg:w-3/4 mx-auto text-center">
+                <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black mb-4 tracking-tighter dynamic-element transition-all duration-500 ease-in-out">
+                    Ваш <span class="text-[var(--accent)]">Идеальный</span> Кофе
+                </h1>
+                <p class="text-xl sm:text-2xl mb-8 dynamic-element opacity-80">
+                    От бодрящего утреннего эспрессо до уютного вечернего латте. Мы подстраиваемся под ваш ритм и ваше настроение, меняя дизайн в реальном времени.
+                </p>
+                <a href="#menu" class="inline-block px-8 py-3 rounded-full font-bold text-white shadow-lg dynamic-element" 
+                   style="background-color: var(--accent); animation: pulse-fast var(--duration) infinite alternate;">
+                    Посмотреть Меню
+                </a>
+            </div>
+        </section>
+
+        <!-- ===== 3. Секция Меню (Menu Section) - CSS Grid (Секция 1) ===== -->
+        <section id="menu" class="mb-24 fade-in-scroll">
+            <h2 class="text-4xl font-extrabold mb-12 text-center dynamic-element">Наше <span class="text-[var(--accent)]">Меню</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Карточка 1: Кофе-бобы -->
+                <div class="dynamic-element p-8 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 ease-in-out" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <div class="text-[var(--accent)] mb-4 text-4xl">☕</div>
+                    <h3 class="text-2xl font-semibold mb-3 dynamic-element" style="color: var(--card-text);">Свежая Обжарка (Гондурас)</h3>
+                    <p class="opacity-80">
+                        Еженедельно обновляемая коллекция моносортов. Сейчас в фокусе — Гондурас "Марисма", с нотками карамели и абрикоса. Идеально для утреннего V60.
+                    </p>
+                </div>
+
+                <!-- Карточка 2: Выпечка -->
+                <div class="dynamic-element p-8 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 ease-in-out" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <div class="text-[var(--accent)] mb-4 text-4xl">🥐</div>
+                    <h3 class="text-2xl font-semibold mb-3 dynamic-element" style="color: var(--card-text);">Авторская Выпечка "Ореховый Трюфель"</h3>
+                    <p class="opacity-80">
+                        Наш хит: нежный шоколадный бисквит с кремом из лесных орехов и тонким слоем трюфельной пасты. Лучше всего сочетается с капучино.
+                    </p>
+                </div>
+
+                <!-- Карточка 3: Напитки по сезону -->
+                <div class="dynamic-element p-8 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 ease-in-out" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <div class="text-[var(--accent)] mb-4 text-4xl">🍹</div>
+                    <h3 class="text-2xl font-semibold mb-3 dynamic-element" style="color: var(--card-text);">Осенний "Пряный Латте"</h3>
+                    <p class="opacity-80">
+                        Теплый латте, настоянный на мускатном орехе, гвоздике и корице. Подается с воздушной шапкой из взбитых сливок. Доступен только в режиме "Вечер".
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ===== 4. Секция Философия (About Section) - Flexbox (Секция 2) ===== -->
+        <section id="about" class="mb-24 fade-in-scroll">
+            <h2 class="text-4xl font-extrabold mb-12 text-center dynamic-element">Наша <span class="text-[var(--accent)]">Философия</span></h2>
+
+            <div class="flex flex-col lg:flex-row space-y-8 lg:space-y-0 lg:space-x-8">
+                
+                <!-- Проект 1: Утренний фокус -->
+                <div class="lg:w-1/2 dynamic-element p-8 rounded-xl shadow-xl transition-all duration-300 ease-in-out hover:shadow-2xl" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <h3 class="text-3xl font-bold mb-4 dynamic-element" style="color: var(--card-text);">Искусство Внимания</h3>
+                    <p class="opacity-80 mb-4">
+                        Мы верим, что идеальный напиток рождается из внимания к деталям. Каждый бариста — это мастер, который использует только лучшее оборудование и свежеобжаренное зерно. Мы контролируем каждый этап, от помола до первой капли в чашке.
+                    </p>
+                    <p class="hidden md:block opacity-60 text-sm border-t border-[var(--text)]/[0.1] pt-4 mt-4">
+                        <span class="text-[var(--accent)] font-semibold">Наш принцип:</span> Качество, а не скорость. Использование воды, очищенной по пятиступенчатой системе.
+                    </p>
+                </div>
+
+                <!-- Проект 2: Вечерний фокус -->
+                <div class="lg:w-1/2 dynamic-element p-8 rounded-xl shadow-xl transition-all duration-300 ease-in-out hover:shadow-2xl" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <h3 class="text-3xl font-bold mb-4 dynamic-element" style="color: var(--card-text);">Общение и Сообщество</h3>
+                    <p class="opacity-80 mb-4">
+                        "The Daily Grind" — это место, где можно замедлиться и пообщаться. Мы регулярно проводим мастер-классы и дегустации, создавая дружелюбное сообщество вокруг культуры кофе.
+                    </p>
+                    <p class="hidden md:block opacity-60 text-sm border-t border-[var(--text)]/[0.1] pt-4 mt-4">
+                        <span class="text-[var(--accent)] font-semibold">События:</span> Каждая первая среда месяца — "Слепая дегустация". Анонсы в разделе "Новости".
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 5. Секция: Экологическая Инициатива (Eco-Initiative) ===== -->
+        <section id="eco-initiative" class="mb-24 py-16 dynamic-element rounded-3xl shadow-xl fade-in-scroll" style="background-color: var(--card-bg); color: var(--card-text);">
+            <div class="lg:w-3/4 mx-auto text-center px-4">
+                <h2 class="text-4xl font-extrabold mb-4 dynamic-element" style="color: var(--card-text);">Наше <span class="text-[var(--accent)]">Будущее</span> — Эко-Инициативы</h2>
+                <p class="text-xl mb-8 opacity-80">
+                    Мы заботимся о планете, используя только экологически чистые методы работы и поставки.
+                </p>
+                
+                <div class="flex flex-col md:flex-row justify-center items-start space-y-6 md:space-y-0 md:space-x-12 mt-10">
+                    
+                    <div class="md:w-1/3 text-center">
+                        <p class="text-[var(--accent)] text-6xl mb-3">♻️</p>
+                        <h4 class="text-xl font-semibold mb-2" style="color: var(--card-text);">Переработка</h4>
+                        <p class="text-sm opacity-70">100% наших отходов (кофейный жмых, упаковка) отправляются на переработку и компостирование.</p>
+                    </div>
+
+                    <div class="md:w-1/3 text-center">
+                        <p class="text-[var(--accent)] text-6xl mb-3">🌱</p>
+                        <h4 class="text-xl font-semibold mb-2" style="color: var(--card-text);">Устойчивые Бобы</h4>
+                        <p class="text-sm opacity-70">Мы работаем только с фермами, которые практикуют справедливую торговлю и восстанавливают почву.</p>
+                    </div>
+
+                    <div class="md:w-1/3 text-center">
+                        <p class="text-[var(--accent)] text-6xl mb-3">🥤</p>
+                        <h4 class="text-xl font-semibold mb-2" style="color: var(--card-text);">Многоразовая Посуда</h4>
+                        <p class="text-sm opacity-70">Скидка 15% на любой напиток, если вы используете свою собственную кружку или термос.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 6. НОВАЯ СЕКЦИЯ: Ежедневный Прогноз и Бонусы (Daily Forecast & Loyalty) ===== -->
+        <section id="forecast" class="mb-24 fade-in-scroll">
+            <h2 class="text-4xl font-extrabold mb-12 text-center dynamic-element">
+                <span class="text-[var(--accent)]">Ежедневный</span> Прогноз и Бонусы
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Карточка 1: Прогноз / Рекомендация -->
+                <div class="dynamic-element p-8 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 ease-in-out" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <div class="flex items-center mb-4">
+                        <div class="text-[var(--accent)] text-5xl mr-4" id="forecast-icon">☀️</div>
+                        <div>
+                            <h3 class="text-2xl font-semibold dynamic-element" style="color: var(--card-text);">Прогноз Настроения: <span id="current-forecast-name">Утро (Тихий)</span></h3>
+                            <p class="text-sm opacity-70">Ваша текущая настройка, адаптирующая атмосферу сайта.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-[var(--text)]/[0.1] pt-4 mt-4">
+                         <h4 class="text-lg font-bold mb-2 dynamic-element" style="color: var(--card-text);">Рекомендация Бариста</h4>
+                         <p id="forecast-recommendation" class="opacity-80">
+                            Для спокойного начала дня попробуйте наш классический Эспрессо с Газировкой — чистая энергия без спешки.
+                         </p>
+                    </div>
+                </div>
+
+                <!-- Карточка 2: Бонусная Программа (Loyalty Status) -->
+                <div class="dynamic-element p-8 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 ease-in-out" style="background-color: var(--card-bg); color: var(--card-text);">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-semibold dynamic-element" style="color: var(--card-text);">Ваш Бонусный Статус</h3>
+                        <!-- Статус лояльности будет меняться в зависимости от темы, используя var(--accent) -->
+                        <div class="bg-[var(--accent)] text-white text-xs font-bold px-3 py-1 rounded-full">GOLD</div>
+                    </div>
+                    
+                    <p class="opacity-80 mb-4">
+                        Вы накопили <span class="font-bold text-lg text-[var(--accent)]">450</span> зерен. Обменяйте их на бесплатный напиток или выпечку!
+                    </p>
+                    
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                        <!-- Прогресс-бар использует акцентный цвет -->
+                        <div class="h-2.5 rounded-full dynamic-element" style="width: 75%; background-color: var(--accent);"></div>
+                    </div>
+                    <p class="text-xs opacity-60 mt-2">75% до следующего уровня (Platinum)</p>
+                    
+                    <button id="openLoyaltyCardBtn" class="w-full mt-6 px-4 py-2 rounded-lg font-bold text-white shadow-md dynamic-element hover:opacity-90 transition-opacity" 
+                            style="background-color: var(--accent);">
+                        Открыть Карту Лояльности
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ===== 7. Секция Контактов (Contact Section) - (Секция 3) ===== -->
+        <section id="contact" class="fade-in-scroll">
+            <h2 class="text-4xl font-extrabold mb-12 text-center dynamic-element">Сделать <span class="text-[var(--accent)]">Заказ</span></h2>
+
+            <div class="lg:w-2/3 mx-auto p-8 rounded-xl shadow-xl dynamic-element" style="background-color: var(--card-bg); color: var(--card-text);">
+                <form class="space-y-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium mb-2 dynamic-element" style="color: var(--card-text);">Ваше Имя</label>
+                        <input type="text" id="name" class="w-full p-3 rounded-lg border border-[var(--text)]/[0.2] dynamic-element focus:border-[var(--accent)] focus:ring-[var(--accent)] focus:ring-1" style="background-color: var(--bg); color: var(--text);" placeholder="Алексей Петров">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium mb-2 dynamic-element" style="color: var(--card-text);">Ваш Телефон/Email (для связи)</label>
+                        <input type="email" id="email" class="w-full p-3 rounded-lg border border-[var(--text)]/[0.2] dynamic-element focus:border-[var(--accent)] focus:ring-[var(--accent)] focus:ring-1" style="background-color: var(--bg); color: var(--text);" placeholder="+7 999 XXX XX XX или example@email.ru">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium mb-2 dynamic-element" style="color: var(--card-text);">Ваш Заказ или Пожелания</label>
+                        <textarea id="message" rows="4" class="w-full p-3 rounded-lg border border-[var(--text)]/[0.2] dynamic-element focus:border-[var(--accent)] focus:ring-[var(--accent)] focus:ring-1" style="background-color: var(--bg); color: var(--text);" placeholder="Например: 'Два латте и один круассан'"></textarea>
+                    </div>
+                    <button type="submit" id="submit-btn" class="w-full px-4 py-3 rounded-lg font-bold text-white shadow-md dynamic-element hover:opacity-90 transition-opacity" 
+                            style="background-color: var(--accent);">
+                        Отправить Заказ/Заявку
+                    </button>
+                    <!-- Простое сообщение о статусе отправки вместо alert() -->
+                    <p id="status-message" class="text-center text-sm hidden"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Футер -->
+        <footer class="mt-24 pt-8 border-t border-[var(--text)]/[0.1] text-center opacity-60 text-sm dynamic-element">
+            <p>The Daily Grind &copy; 2025. Кофе с настроением. Все права защищены.</p>
+        </footer>
+
+    </div>
+    
+    <!-- ===== Модальное Окно Карточки Лояльности (Вне основного контейнера) ===== -->
+    <div id="loyaltyModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 transition-opacity duration-300" style="opacity: 0;">
+        <div id="loyaltyCard" class="relative w-full max-w-sm p-6 rounded-2xl shadow-2xl dynamic-element transform transition-all duration-300" 
+             style="background-color: var(--card-bg); color: var(--card-text); max-height: 90vh; overflow-y: auto;">
+            
+            <!-- Кнопка закрытия -->
+            <button id="closeLoyaltyCardBtn" class="absolute top-3 right-3 text-2xl font-bold p-1 rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors dynamic-element" style="color: var(--text);">
+                &times;
+            </button>
+
+            <h3 class="text-3xl font-extrabold text-center mb-6 dynamic-element" style="color: var(--accent);">Ваша Карта The Grind</h3>
+            
+            <!-- UI Карточки -->
+            <div class="p-6 rounded-xl shadow-inner border border-[var(--accent)]/[0.3] dynamic-element" style="background-color: var(--bg);">
+                <!-- QR-код заглушка -->
+                <div class="flex justify-center my-4">
+                    <img src="https://placehold.co/180x180/3730a3/ffffff?text=QR+CODE"
+                         alt="QR Код Лояльности"
+                         class="rounded-lg shadow-lg border-4 border-white dynamic-element"
+                         style="border-color: var(--accent); background-color: var(--accent);"
+                         onerror="this.onerror=null; this.src='https://placehold.co/180x180/3730a3/ffffff?text=QR+CODE'"
+                         loading="lazy">
+                </div>
+
+                <p class="text-center text-sm font-medium mb-4 opacity-80">№ 4200 8910 0001</p>
+                
+                <div class="flex justify-between items-center border-t border-[var(--text)]/[0.1] pt-4">
+                    <div>
+                        <p class="text-sm opacity-70">Бонусы</p>
+                        <p class="text-3xl font-black text-[var(--accent)] dynamic-element">450</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm opacity-70">Уровень</p>
+                        <p class="text-xl font-bold dynamic-element" style="color: var(--card-text);">GOLD</p>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-xs text-center mt-4 opacity-60">Покажите этот код баристе для списания/начисления зерен.</p>
+        </div>
+    </div>
+
+
+    <!-- ===== JavaScript Логика ===== -->
+    <script type="module">
+        // Импорты Firebase для обязательной инициализации и аутентификации
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Глобальные переменные Firebase (ОБЯЗАТЕЛЬНЫ К ИСПОЛЬЗОВАНИЮ)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, userId;
+
+        // Настройки темы
+        const TIME_THEMES = {
+            // УТРО: Светлые, свежие, кофейные тона
+            morning: {
+                name: "Утро",
+                bg: "#fefce8", text: "#44403c", accent: "#a8715a", card_bg: "#fffbeb", 
+                card_text: "#44403c", // Dark text for light card
+                glow: "rgba(168, 113, 90, 0.5)",
+                font: 'Inter'
+            },
+            // ДЕНЬ: Яркие, теплые, солнечные
+            day: {
+                name: "День",
+                bg: "#fff7ed", text: "#451a03", accent: "#ea580c", card_bg: "#fffcf7", 
+                card_text: "#451a03", // Dark text for light card
+                glow: "rgba(234, 88, 12, 0.7)",
+                font: 'Inter'
+            },
+            // ВЕЧЕР: Глубокие, уютные, теплые тона
+            evening: {
+                name: "Вечер",
+                bg: "#1c120f", text: "#fde6c4", accent: "#fb923c", card_bg: "#2d1b17", 
+                card_text: "#fde6c4", // Light text for dark card
+                glow: "rgba(251, 146, 60, 0.6)",
+                font: 'Inter'
+            },
+            // НОЧЬ: Более холодная, загадочная, глубокая
+            night: {
+                name: "Ночь",
+                bg: "#0a0a0a", text: "#e5e7eb", accent: "#a78bfa", card_bg: "#1f2937", 
+                card_text: "#e5e7eb", // Light text for dark card
+                glow: "rgba(167, 139, 250, 0.8)",
+                font: 'Inter',
+            }
+        };
+
+        const MOOD_THEMES = {
+            // ТИХИЙ: Умиротворение, синие/холодные оттенки
+            tranquil: {
+                name: "Тихий",
+                card_bg_mod: "#e0f2fe", // Светло-голубая карточка
+                card_text_mod: "#0f172a", // Темный текст для светлой карточки
+                accent_mod: "#3b82f6", // Голубой акцент
+                glow_mod: "rgba(59, 130, 246, 0.6)",
+                animation_class: 'animate-none', 
+                font: 'Inter'
+            },
+            // БОДРЯЩИЙ: Энергия, красные/яркие оттенки
+            energetic: {
+                name: "Бодрящий",
+                card_bg_mod: "#fef2f2", // Очень светло-красная карточка
+                card_text_mod: "#450a0a", // Темно-красный текст для светлой карточки
+                accent_mod: "#f43f5e", // Малиновый акцент
+                glow_mod: "rgba(244, 63, 94, 0.8)",
+                animation_class: 'animate-none', 
+                font: 'Inter'
+            },
+            // УЮТНЫЙ: Глубина, очень теплые/золотистые оттенки
+            mysterious: {
+                name: "Уютный",
+                card_bg_mod: "#291811", // Очень темная кофейная карточка
+                card_text_mod: "#fefce8", // Светлый текст для темной карточки (Контраст!)
+                accent_mod: "#fcd34d", // Золотой акцент
+                glow_mod: "rgba(252, 211, 77, 0.9)",
+                animation_class: 'text-glow', 
+                font: 'Inter'
+            }
+        };
+
+        // Начальные значения
+        let currentTime = 'morning'; 
+        let currentMood = 'tranquil';
+
+        /**
+         * Инициализация Firebase и Аутентификация (Обязательный Boilerplate)
+         */
+        async function initializeFirebase() {
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+                    
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    console.warn("Firebase config not available. Proceeding without backend services.");
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                    } else {
+                        userId = crypto.randomUUID();
+                    }
+                });
+
+            } catch (error) {
+                console.error("Ошибка инициализации или аутентификации Firebase:", error);
+            }
+        }
+        
+        /**
+         * Обновляет контент секции "Прогноз" на основе текущих тем.
+         */
+        function updateForecastContent() {
+            const timeData = TIME_THEMES[currentTime];
+            const moodData = MOOD_THEMES[currentMood];
+            
+            const forecastNameEl = document.getElementById('current-forecast-name');
+            const forecastIconEl = document.getElementById('forecast-icon');
+            const recommendationEl = document.getElementById('forecast-recommendation');
+            
+            if (!forecastNameEl || !recommendationEl) return;
+
+            // Обновление имени прогноза
+            forecastNameEl.textContent = `${timeData.name} (${moodData.name})`;
+            
+            let icon = '☕';
+            let recommendation = 'Откройте для себя наш фирменный напиток дня.';
+
+            // Логика рекомендаций (простая, на основе текущего настроения)
+            if (currentMood === 'tranquil') {
+                icon = '🧘';
+                recommendation = 'Начните день с медленного V60 из Эфиопии. Идеально для концентрации и умиротворения.';
+            } else if (currentMood === 'energetic') {
+                icon = '🚀';
+                recommendation = 'Взбодритесь двойным эспрессо или авторским Энергетическим Холодным Брю (Cold Brew).';
+            } else if (currentMood === 'mysterious') {
+                icon = '🌙';
+                recommendation = 'Погрузитесь в атмосферу с нашим Пряным Латте с добавлением кардамона и легким дымным ароматом.';
+            }
+            
+            // Модификация по времени суток
+            if (currentTime === 'night' || currentTime === 'evening') {
+                recommendation += ' Попробуйте в паре с нашим Ореховым Трюфелем.';
+                if (currentMood !== 'mysterious') icon = '🥃'; // Сменить иконку на более "ночную"
+            } else if (currentTime === 'day') {
+                 recommendation += ' В жаркий день рекомендуем Cold Brew с цитрусом.';
+            }
+
+            forecastIconEl.textContent = icon;
+            recommendationEl.textContent = recommendation;
+        }
+
+
+        /**
+         * Применяет CSS переменные на основе текущей темы.
+         */
+        function applyTheme() {
+            const root = document.documentElement;
+            const timeData = TIME_THEMES[currentTime];
+            const moodData = MOOD_THEMES[currentMood];
+            const heroLink = document.getElementById('hero')?.querySelector('a');
+
+            // 1. Применение базовых переменных от ВРЕМЕНИ СУТОК
+            root.style.setProperty('--bg', timeData.bg);
+            root.style.setProperty('--text', timeData.text); // Основной цвет текста
+            root.style.setProperty('--accent', timeData.accent);
+            root.style.setProperty('--card-bg', timeData.card_bg);
+            root.style.setProperty('--glow-color', timeData.glow);
+            root.style.setProperty('--card-text', timeData.card_text); // Базовый цвет текста карточек
+            
+            // 2. Применение МОДИФИКАТОРОВ от НАСТРОЕНИЯ (перезапись акцентов и карточек)
+            if (moodData.accent_mod) root.style.setProperty('--accent', moodData.accent_mod);
+            if (moodData.glow_mod) root.style.setProperty('--glow-color', moodData.glow_mod);
+            if (moodData.card_bg_mod) root.style.setProperty('--card-bg', moodData.card_bg_mod);
+            // Перезаписываем цвет текста карточек, чтобы обеспечить контраст с измененным фоном карточек
+            if (moodData.card_text_mod) root.style.setProperty('--card-text', moodData.card_text_mod); 
+
+            // Обновление активных кнопок
+            document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('active-mode'));
+            const activeTimeButton = document.querySelector(`.time-btn[data-time="${currentTime}"]`);
+            if(activeTimeButton) activeTimeButton.classList.add('active-mode');
+
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('active-mode'));
+            const activeMoodButton = document.querySelector(`.mood-btn[data-mood="${currentMood}"]`);
+            if(activeMoodButton) activeMoodButton.classList.add('active-mode');
+            
+            // 3. Обновление Прогноза
+            updateForecastContent();
+
+            // Управление анимациями 
+            document.querySelectorAll('.dynamic-element').forEach(el => {
+                el.style.animation = ''; // Сброс анимации
+            });
+            document.getElementById('hero').style.animation = ''; 
+            document.getElementById('app-container').style.animation = ''; 
+            if (heroLink) heroLink.style.animation = '';
+
+            if (currentMood === 'tranquil') {
+                 // Анимация "дыхание" для контейнера
+                document.getElementById('hero').style.animation = 'breath 6s infinite alternate';
+                document.getElementById('app-container').style.animation = 'breath 12s infinite alternate';
+            }
+
+            if (currentMood === 'energetic' && heroLink) {
+                // Более быстрая анимация для кнопки "Посмотреть Меню"
+                heroLink.style.animation = 'pulse-fast 0.5s infinite alternate';
+            }
+        }
+
+        /**
+         * Устанавливает тему по времени суток (Утро, День, Вечер, Ночь).
+         */
+        function setTimeTheme(time) {
+            if (TIME_THEMES[time]) {
+                currentTime = time;
+                applyTheme();
+            }
+        }
+
+        /**
+         * Устанавливает тему по настроению (Умиротворённый, Энергичный, Загадочный).
+         */
+        function setMoodTheme(mood) {
+            if (MOOD_THEMES[mood]) {
+                currentMood = mood;
+                applyTheme();
+            }
+        }
+
+        /**
+         * Анимация прокрутки (Scroll animations).
+         */
+        function setupScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1, 
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            document.querySelectorAll('.fade-in-scroll').forEach(el => {
+                observer.observe(el);
+            });
+        }
+        
+        /**
+         * Добавление звуков (Tone.js).
+         */
+        function playClickSound() {
+            try {
+                if (typeof Tone === 'undefined') {
+                    return;
+                }
+                
+                const synth = new Tone.PolySynth().toDestination();
+                
+                let notes, velocity;
+                if (currentMood === 'energetic') {
+                    notes = ["C5", "E5", "G5"];
+                    velocity = 0.8;
+                } else if (currentMood === 'mysterious') {
+                    notes = ["C3", "G3", "Bb3"];
+                    velocity = 0.4;
+                    synth.set({ "envelope" : { "release" : 0.8 } }); 
+                } else { 
+                    notes = ["D4"];
+                    velocity = 0.6;
+                }
+                
+                synth.triggerAttackRelease(notes, "8n", Tone.now(), velocity);
+                
+            } catch (error) {
+                console.error("Ошибка при воспроизведении звука Tone.js:", error);
+            }
+        }
+        
+        /**
+         * Переключает видимость модального окна карточки лояльности.
+         * @param {boolean} [show] - Явно установить true для показа, false для скрытия.
+         */
+        function toggleLoyaltyCard(show) {
+            const modal = document.getElementById('loyaltyModal');
+            if (!modal) return;
+
+            const shouldShow = show !== undefined ? show : modal.classList.contains('hidden');
+
+            if (shouldShow) {
+                // Показать модальное окно
+                modal.classList.remove('hidden');
+                // Добавить небольшую задержку для плавного появления
+                setTimeout(() => modal.style.opacity = '1', 10);
+                playClickSound(); 
+            } else {
+                // Скрыть модальное окно
+                modal.style.opacity = '0';
+                // Скрыть после завершения анимации
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+
+        /**
+         * Обработчики событий
+         */
+        function setupEventListeners() {
+            // 1. Переключение Времени Суток
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTimeTheme(btn.dataset.time);
+                    playClickSound();
+                });
+            });
+
+            // 2. Переключение Настроения
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setMoodTheme(btn.dataset.mood);
+                    playClickSound();
+                });
+            });
+            
+            // 3. Обработка формы 
+            document.getElementById('submit-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                const statusMessage = document.getElementById('status-message');
+                statusMessage.textContent = 'Спасибо за ваш заказ! Мы готовим ваш идеальный кофе.';
+                statusMessage.classList.remove('hidden');
+                statusMessage.classList.add('text-green-500');
+                
+                // Имитация отправки и сброс
+                setTimeout(() => {
+                    statusMessage.classList.add('hidden');
+                    document.querySelector('form').reset();
+                }, 3000);
+            });
+            
+            // 4. Обработка кнопки Карты Лояльности (Открытие)
+            const openBtn = document.getElementById('openLoyaltyCardBtn');
+            if (openBtn) {
+                openBtn.addEventListener('click', () => {
+                    toggleLoyaltyCard(true);
+                });
+            }
+            
+            // 5. Обработка закрытия модального окна (Кнопка X)
+            const closeBtn = document.getElementById('closeLoyaltyCardBtn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    toggleLoyaltyCard(false);
+                });
+            }
+            
+            // 6. Закрытие при клике вне карточки (На фон)
+            const modal = document.getElementById('loyaltyModal');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target.id === 'loyaltyModal') {
+                        toggleLoyaltyCard(false);
+                    }
+                });
+            }
+        }
+        
+        /**
+         * Главная функция инициализации
+         */
+        window.onload = function () {
+            // Инициализация Firebase
+            initializeFirebase();
+
+            // Динамическая логика
+            setupEventListeners();
+            setupScrollAnimations();
+            
+            // Установка начальных тем (Тихий + Утро). 
+            setMoodTheme('tranquil');
+            setTimeTheme('morning');
+        }
+
+        // Загрузка Tone.js (для микровзаимодействий)
+        const toneScript = document.createElement('script');
+        toneScript.src = "https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js";
+        document.head.appendChild(toneScript);
+    </script>
+</body>
+</html>
